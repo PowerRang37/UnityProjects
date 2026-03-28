@@ -18,3 +18,4 @@ MonoBehaviour:
   timeBetweenEnemySpawn: 2
   minEnemySpawnOffset: 5
   maxEnemySpawnOffset: 15
+  progressionData: {fileID: 11400000, guid: 9519f45ce132a1c4fa1b2d11362b6d82, type: 2}

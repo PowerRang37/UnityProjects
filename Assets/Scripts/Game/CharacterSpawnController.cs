@@ -59,10 +59,7 @@ namespace OmniumLessons
             float posZ = _factory.Player.transform.position.z + GetOffset();
             enemy.transform.position = new Vector3(posX, 0f, posZ);
 
-            // 1) GameManager начислит очки и вернёт в пул
             enemy.LiveComponent.OnCharacterDeath += _onCharacterDeathCallback;
-
-            // 2) SpawnController уменьшит счётчик живых врагов
             enemy.LiveComponent.OnCharacterDeath += OnEnemyDeath;
 
             enemy.gameObject.SetActive(true);
@@ -78,9 +75,7 @@ namespace OmniumLessons
 
         private void OnEnemyDeath(Character deadCharacter)
         {
-            // Снимаем нашу подписку, чтобы не было накопления
             deadCharacter.LiveComponent.OnCharacterDeath -= OnEnemyDeath;
-
             _aliveEnemies.Remove(deadCharacter);
         }
     }
