@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe1c5265b6216394aa3e201def235712, type: 3}
+  m_Name: DefaultProgression
+  m_EditorClassIdentifier: 
+  _levels:
+  - LevelName: Level 1
+    ExpRequired: 100
+  - LevelName: Level 2
+    ExpRequired: 150
+  - LevelName: Level 3
+    ExpRequired: 200
+  - LevelName: Level 4
+    ExpRequired: 250
+  - LevelName: Level 5
+    ExpRequired: 300

@@ -1,10 +1,13 @@
-namespace OmniumLessons {
-    public interface IAttackComponent {
+namespace OmniumLessons
+{
+    public interface IAttackComponent
+    {
         public int Damage { get; }
 
         public void Initialize(CharacterData characterData);
 
-        public void MakeDamage(Character damageTarget);
+        // Возвращает true если удар прошёл (не на кулдауне)
+        public bool TryMakeDamage(Character damageTarget);
 
         public void OnUpdate();
     }

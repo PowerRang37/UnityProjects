@@ -4,47 +4,53 @@ namespace OmniumLessons
 {
     public class CharacterAttackComponent : IAttackComponent
     {
-        // Ключевое слово readonly говорит само за себя - запрет на дальнейшие изменения, только чтение.
-        // В такую переменную невозможно что-либо записать, но всегда можно получить информацию.
         private float _lockDamageTimeMax => _characterData.AttackCooldown;
         private float _lockDamageTime = 0;
-
         private CharacterData _characterData;
-        
-        public int Damage => 5;
 
+        public int Damage => _characterData.AttackDamage;
 
         public void Initialize(CharacterData characterData)
         {
             _characterData = characterData;
         }
-        
-        public void MakeDamage(Character damageTarget) {
-            if (_lockDamageTime > 0)
-                return;
-            
-            // Мы не можем бить уже мертвую цель или цель, у которой нет фактического здоровья
-            if (damageTarget == null || damageTarget.LiveComponent == null)
-                return;
 
-            // Мы не можем бить уже мертвую цель
-            // Восклицательный знак (!) выполняет функцию логического НЕ.
-            // В даннои примере получается как "цель НЕ живая"
-            // Альтернативное написание было на уроке: if (damageTarget.LiveComponent.IsAlive == false) return;
-            if (!damageTarget.LiveComponent.IsAlive)
-                return;
-            
-            // наносим урон по цели
+        public bool TryMakeDamage(Character damageTarget)
+        {
+            if (_lockDamageTime > 0) return false;
+            if (damageTarget == null || damageTarget.LiveComponent == null) return false;
+            if (!damageTarget.LiveComponent.IsAlive) return false;
+
             damageTarget.LiveComponent.GetDamage(Damage);
+            _lockDamageTime = _lockDamageTimeMax;
+            return true;
+        }
 
-            // сбрасываем наш счетчик времени
+        public void MakeDamageArea(Transform attackerTransform, Vector3 direction)
+        {
+            var snapshot = new System.Collections.Generic.List<Character>(
+                GameManager.Instance.CharacterFactory.ActiveCharacters);
+
+            foreach (var target in snapshot)
+            {
+                if (target.CharacterType == CharacterType.DefaultPlayer) continue;
+                if (!target.LiveComponent.IsAlive) continue;
+
+                Vector3 toTarget = target.transform.position - attackerTransform.position;
+                float distance = toTarget.magnitude;
+                if (distance > _characterData.AttackRadius) continue;
+
+                float angle = Vector3.Angle(direction, toTarget);
+                if (angle > _characterData.AttackAngle) continue;
+
+                target.LiveComponent.GetDamage(Damage);
+            }
+
             _lockDamageTime = _lockDamageTimeMax;
         }
 
         public void OnUpdate()
         {
-            // Чтобы не наносить урон каждый кадр, мы ограничим возможность нанесения урона до одной атаки в секунду
-            // Как писал я об этом в коммите для урока №2, это лучше делать в апдейте
             if (_lockDamageTime > 0)
                 _lockDamageTime -= Time.deltaTime;
         }

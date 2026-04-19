@@ -1,7 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace OmniumLessons
 {
+    // Подписывается на OnHealthChanged — обновляет HP бар реактивно, без опроса в Update каждый кадр
     public class PlayerHealthBarBinder : MonoBehaviour
     {
         [Header("Links")]
@@ -9,6 +10,8 @@ namespace OmniumLessons
 
         [Header("Behavior")]
         [SerializeField] private bool showEmptyWhenNoPlayer = true;
+
+        private ILiveComponent _trackedLive;
 
         private void Awake()
         {
@@ -18,25 +21,47 @@ namespace OmniumLessons
 
         private void Update()
         {
-            if (healthBarUI == null)
-                return;
+            // Ждём появления игрока, затем подписываемся и отключаем Update
+            if (GameManager.Instance == null) return;
+            var player = GameManager.Instance.CharacterFactory?.Player;
+            if (player?.LiveComponent == null) return;
 
-            // Ищем игрока через твою текущую архитектуру (CharacterFactory.Player)
-            if (GameManager.Instance == null ||
-                GameManager.Instance.CharacterFactory == null ||
-                GameManager.Instance.CharacterFactory.Player == null ||
-                GameManager.Instance.CharacterFactory.Player.LiveComponent == null)
-            {
-                if (showEmptyWhenNoPlayer)
-                    healthBarUI.SetHealth(0f, 1f);
+            Bind(player.LiveComponent);
+        }
 
-                return;
-            }
+        private void Bind(ILiveComponent live)
+        {
+            if (_trackedLive == live) return; // уже подписаны на этого игрока
 
-            var live = GameManager.Instance.CharacterFactory.Player.LiveComponent;
+            // Отписываемся от старого (например после рестарта игрок создаётся заново)
+            if (_trackedLive != null)
+                _trackedLive.OnHealthChanged -= OnHealthChanged;
 
-            // live.Health = float, live.MaxHealth = int (по твоему ILiveComponent.cs)
-            healthBarUI.SetHealth(live.Health, live.MaxHealth);
+            _trackedLive = live;
+            _trackedLive.OnHealthChanged += OnHealthChanged;
+
+            // Сразу показываем актуальные данные
+            healthBarUI?.SetHealth(live.Health, live.MaxHealth);
+
+            // Игрок найден — Update больше не нужен
+            enabled = false;
+        }
+
+        private void OnHealthChanged(float current, int max)
+        {
+            healthBarUI?.SetHealth(current, max);
+        }
+
+        private void OnDestroy()
+        {
+            if (_trackedLive != null)
+                _trackedLive.OnHealthChanged -= OnHealthChanged;
+        }
+
+        // При повторном включении объекта (рестарт) — снова ищем игрока
+        private void OnEnable()
+        {
+            _trackedLive = null;
         }
     }
 }
